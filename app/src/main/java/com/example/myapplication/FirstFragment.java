@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,7 +36,12 @@ public class FirstFragment extends Fragment {
 
     private static final String TAG = "FirstFragment";
     private static final int REQUEST_IMAGE_SELECT = 100;
+    private static final int REQUEST_CAMERA_CAPTURE = 102;
     private static final int REQUEST_PERMISSION = 101;
+    private static final int REQUEST_CAMERA_PERMISSION = 103;
+    private static final String PREFS_NAME = "FabricClassifierPrefs";
+    private static final String KEY_LAST_MODEL = "last_model";
+    private static final String KEY_LAST_MODEL_INDEX = "last_model_index";
     
     private FragmentFirstBinding binding;
     
@@ -46,15 +52,34 @@ public class FirstFragment extends Fragment {
     private Spinner spinnerModelSelection;
     private Button buttonLoadModel;
     private Button buttonSelectImage;
+    private Button buttonCamera;
     private Button buttonClassifyImage;
+    private Button buttonShare;
     private ImageView imageViewSelected;
     private TextView textViewResults;
+    private ProgressBar progressBar;
+    private TextView textStatus;
     
-    // Model options
-    private String[] modelOptions = {"best_model.tflite", "best_model_quant.tflite"};
+    // Model options - both standard and quantized models are available
+    private String[] modelOptions = {
+        "best_model.tflite",
+        "best_model_quant.tflite"
+    };
+    
+    // Class names for the 5 fabric types (order matches model output)
+    private String[] classNames = {
+        "Raw/Unwashed Denim",
+        "Washed Denim",
+        "Distressed Denim",
+        "Stretch Denim",
+        "Selvedge Denim"
+    };
     
     // Selected image
     private Bitmap selectedImageBitmap;
+    
+    // Last classification result for sharing
+    private String lastClassificationResult = "";
     
     @Override
     public View onCreateView(
@@ -73,6 +98,9 @@ public class FirstFragment extends Fragment {
         // Initialize UI elements
         initializeUI(view);
         
+        // Auto-load last used model
+        autoLoadLastModel();
+        
         binding.buttonFirst.setOnClickListener(v ->
                 NavHostFragment.findNavController(FirstFragment.this)
                         .navigate(R.id.action_FirstFragment_to_SecondFragment)
@@ -84,9 +112,13 @@ public class FirstFragment extends Fragment {
         spinnerModelSelection = view.findViewById(R.id.spinner_model_selection);
         buttonLoadModel = view.findViewById(R.id.button_load_model);
         buttonSelectImage = view.findViewById(R.id.button_select_image);
+        buttonCamera = view.findViewById(R.id.button_camera);
         buttonClassifyImage = view.findViewById(R.id.button_classify_image);
+        buttonShare = view.findViewById(R.id.button_share);
         imageViewSelected = view.findViewById(R.id.image_view_selected);
         textViewResults = view.findViewById(R.id.textview_results);
+        progressBar = view.findViewById(R.id.progress_bar);
+        textStatus = view.findViewById(R.id.text_status);
         
         // Set up spinner with model options
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
@@ -100,11 +132,17 @@ public class FirstFragment extends Fragment {
         // Set up button listeners
         buttonLoadModel.setOnClickListener(v -> loadModel());
         buttonSelectImage.setOnClickListener(v -> selectImage());
+        buttonCamera.setOnClickListener(v -> captureImage());
         buttonClassifyImage.setOnClickListener(v -> classifyImage());
+        buttonShare.setOnClickListener(v -> shareResults());
     }
     
     private void loadModel() {
         try {
+            // Show loading state
+            showLoading("Loading model...");
+            buttonLoadModel.setEnabled(false);
+            
             // Close any existing model
             if (tfliteHelper != null) {
                 tfliteHelper.close();
@@ -112,31 +150,71 @@ public class FirstFragment extends Fragment {
             }
             
             // Get selected model
-            String selectedModel = modelOptions[spinnerModelSelection.getSelectedItemPosition()];
+            int selectedIndex = spinnerModelSelection.getSelectedItemPosition();
+            String selectedModel = modelOptions[selectedIndex];
             
             // Create TensorFlow Lite helper (GPU support disabled in this version)
             tfliteHelper = new TensorFlowLiteHelper(getContext(), selectedModel, false, 224, 5);
             
             // Check if model loaded successfully
             if (tfliteHelper.isModelLoaded()) {
-                // Enable image selection button
+                // Save this as the last used model
+                saveLastModel(selectedModel, selectedIndex);
+                
+                // Enable image selection buttons
                 buttonSelectImage.setEnabled(true);
+                buttonCamera.setEnabled(true);
                 
                 // Show success message
-                String message = "Model loaded successfully!\n" +
-                               "Model: " + selectedModel;
+                String modelType = selectedModel.contains("quant") ? "Quantized" : "Standard";
+                String message = "✅ Model Loaded Successfully!\n\n" +
+                               "Model: " + selectedModel + "\n" +
+                               "Type: " + modelType + "\n\n" +
+                               "Ready to classify fabric images!";
                 textViewResults.setText(message);
+                hideLoading();
+                Log.d(TAG, "Successfully loaded model: " + selectedModel);
             } else {
-                textViewResults.setText("Failed to load model: " + selectedModel + "\nPlease try another model.");
+                hideLoading();
+                showErrorDialog(
+                    "Model Load Failed",
+                    "Failed to load: " + selectedModel + "\n\n" +
+                    "Possible solutions:\n" +
+                    "• Check if model file exists in assets\n" +
+                    "• Try the quantized model (uses less memory)\n" +
+                    "• Restart the app and try again"
+                );
                 buttonSelectImage.setEnabled(false);
+                buttonCamera.setEnabled(false);
                 buttonClassifyImage.setEnabled(false);
+                Log.e(TAG, "Failed to load model: " + selectedModel);
             }
             
+            buttonLoadModel.setEnabled(true);
             Log.d(TAG, "Model loaded: " + selectedModel);
+        } catch (OutOfMemoryError e) {
+            hideLoading();
+            buttonLoadModel.setEnabled(true);
+            Log.e(TAG, "Out of memory error loading model", e);
+            showErrorDialog(
+                "Memory Error",
+                "Not enough memory to load this model.\n\n" +
+                "Try:\n" +
+                "• Use the Quantized model (14.9 MB)\n" +
+                "• Close other apps\n" +
+                "• Restart your device"
+            );
         } catch (Exception e) {
+            hideLoading();
+            buttonLoadModel.setEnabled(true);
             Log.e(TAG, "Error loading model", e);
-            textViewResults.setText("Error loading model: " + e.getMessage());
+            showErrorDialog(
+                "Error Loading Model",
+                "An error occurred:\n" + e.getMessage() + "\n\n" +
+                "Please check the logs for more details."
+            );
             buttonSelectImage.setEnabled(false);
+            buttonCamera.setEnabled(false);
             buttonClassifyImage.setEnabled(false);
         }
     }
@@ -188,16 +266,20 @@ public class FirstFragment extends Fragment {
     
     private void classifyImage() {
         if (tfliteHelper == null) {
-            textViewResults.setText("Please load a model first!");
+            showErrorDialog("No Model Loaded", "Please load a model first before classifying images.");
             return;
         }
         
         if (selectedImageBitmap == null) {
-            textViewResults.setText("Please select an image first!");
+            showErrorDialog("No Image Selected", "Please select or capture an image first.");
             return;
         }
         
         try {
+            // Show loading state
+            showLoading("Classifying image...");
+            buttonClassifyImage.setEnabled(false);
+            
             // Record start time
             long startTime = System.currentTimeMillis();
             
@@ -211,30 +293,61 @@ public class FirstFragment extends Fragment {
             long endTime = System.currentTimeMillis();
             long duration = endTime - startTime;
             
-            // Display results
+            // Display results - Professional format showing top 3 predictions
             if (results != null && results.length > 0) {
-                // Get top 5 predictions (or fewer if model has fewer classes)
-                int[] topIndices = tfliteHelper.getTopKPredictions(results, 5);
+                // Get top 3 predictions
+                int[] topIndices = tfliteHelper.getTopKPredictions(results, 3);
                 
                 StringBuilder resultText = new StringBuilder();
-                resultText.append("Image classified successfully!\n");
-                resultText.append("Execution time: ").append(duration).append(" ms\n\n");
-                resultText.append("Top predictions:\n");
+                resultText.append("✓ Classification Complete\n\n");
+                resultText.append("━━━━━━━━━━━━━━━━━━━━\n\n");
                 
-                for (int i = 0; i < topIndices.length; i++) {
-                    int index = topIndices[i];
-                    resultText.append(i + 1).append(". Class ")
-                              .append(index).append(": ")
-                              .append(String.format("%.4f", results[index])).append("\n");
+                // Top prediction (highlighted)
+                int topIndex = topIndices[0];
+                float topConfidence = results[topIndex] * 100;
+                resultText.append("🎯 Primary Match:\n");
+                resultText.append("   ").append(classNames[topIndex]).append("\n");
+                resultText.append("   Confidence: ").append(String.format("%.1f%%", topConfidence)).append("\n\n");
+                
+                // Alternative predictions
+                if (topIndices.length > 1) {
+                    resultText.append("Alternative Predictions:\n");
+                    for (int i = 1; i < topIndices.length; i++) {
+                        int index = topIndices[i];
+                        float confidence = results[index] * 100;
+                        resultText.append("   • ").append(classNames[index])
+                                 .append(": ").append(String.format("%.1f%%", confidence)).append("\n");
+                    }
                 }
                 
+                resultText.append("\nInference Time: ").append(duration).append(" ms");
+                
+                // Store result for sharing
+                lastClassificationResult = resultText.toString();
+                
                 textViewResults.setText(resultText.toString());
+                
+                // Enable share button
+                buttonShare.setEnabled(true);
+                
+                hideLoading();
             } else {
-                textViewResults.setText("Classification failed - no results returned\nPlease check if the model is working correctly.");
+                hideLoading();
+                showErrorDialog(
+                    "Classification Failed",
+                    "No results returned from the model.\n\nPlease try:\n• A different image\n• Better lighting\n• Another model"
+                );
             }
+            
+            buttonClassifyImage.setEnabled(true);
         } catch (Exception e) {
+            hideLoading();
+            buttonClassifyImage.setEnabled(true);
             Log.e(TAG, "Error running classification", e);
-            textViewResults.setText("Error running classification: " + e.getMessage() + "\nPlease try the other model.");
+            showErrorDialog(
+                "Classification Error",
+                "An error occurred during classification:\n" + e.getMessage()
+            );
         }
     }
     
@@ -262,24 +375,164 @@ public class FirstFragment extends Fragment {
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         
-        if (requestCode == REQUEST_IMAGE_SELECT && resultCode == getActivity().RESULT_OK && data != null) {
-            Uri imageUri = data.getData();
-            if (imageUri != null) {
-                try {
-                    InputStream inputStream = getActivity().getContentResolver().openInputStream(imageUri);
-                    selectedImageBitmap = BitmapFactory.decodeStream(inputStream);
+        if ((requestCode == REQUEST_IMAGE_SELECT || requestCode == REQUEST_CAMERA_CAPTURE) 
+            && resultCode == getActivity().RESULT_OK) {
+            
+            try {
+                if (requestCode == REQUEST_CAMERA_CAPTURE && data != null) {
+                    // Camera capture
+                    Bundle extras = data.getExtras();
+                    if (extras != null) {
+                        selectedImageBitmap = (Bitmap) extras.get("data");
+                    }
+                } else if (requestCode == REQUEST_IMAGE_SELECT && data != null) {
+                    // Gallery selection
+                    Uri imageUri = data.getData();
+                    if (imageUri != null) {
+                        InputStream inputStream = getActivity().getContentResolver().openInputStream(imageUri);
+                        selectedImageBitmap = BitmapFactory.decodeStream(inputStream);
+                    }
+                }
+                
+                if (selectedImageBitmap != null) {
                     imageViewSelected.setImageBitmap(selectedImageBitmap);
                     imageViewSelected.setVisibility(View.VISIBLE);
                     buttonClassifyImage.setEnabled(true);
+                    buttonShare.setEnabled(false); // Disable until new classification
                     textViewResults.setText("Image selected. Click 'Classify Image' to run the model.");
-                } catch (Exception e) {
-                    Log.e(TAG, "Error loading image", e);
-                    Toast.makeText(getContext(), "Error loading image: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                } else {
+                    showErrorDialog("Image Error", "Failed to load the image. Please try again.");
                 }
+            } catch (Exception e) {
+                Log.e(TAG, "Error loading image", e);
+                showErrorDialog("Image Error", "An error occurred while loading the image:\\n" + e.getMessage());
             }
         }
     }
-
+    
+    // ====== NEW HELPER METHODS FOR QUICK WINS ======
+    
+    /**
+     * Auto-load the last used model on app start
+     */
+    private void autoLoadLastModel() {
+        android.content.SharedPreferences prefs = getActivity().getSharedPreferences(PREFS_NAME,  android.content.Context.MODE_PRIVATE);
+        String lastModel = prefs.getString(KEY_LAST_MODEL, null);
+        int lastIndex = prefs.getInt(KEY_LAST_MODEL_INDEX, -1);
+        
+        if (lastModel != null && lastIndex >= 0 && lastIndex < modelOptions.length) {
+            // Set spinner to last used model
+            spinnerModelSelection.setSelection(lastIndex);
+            
+            // Auto-load the model
+            Log.d(TAG, "Auto-loading last used model: " + lastModel);
+            textStatus.setText("Auto-loading last model: " + lastModel);
+            textStatus.setVisibility(View.VISIBLE);
+            
+            // Delay slightly to allow UI to initialize
+            new android.os.Handler().postDelayed(this::loadModel, 500);
+        }
+    }
+    
+    /**
+     * Save the last used model to preferences
+     */
+    private void saveLastModel(String modelName, int modelIndex) {
+        android.content.SharedPreferences prefs = getActivity().getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE);
+        prefs.edit()
+            .putString(KEY_LAST_MODEL, modelName)
+            .putInt(KEY_LAST_MODEL_INDEX, modelIndex)
+            .apply();
+        Log.d(TAG, "Saved last model: " + modelName);
+    }
+    
+    /**
+     * Capture image using camera
+     */
+    private void captureImage() {
+        // Check camera permission
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(requireActivity(),
+                        new String[]{Manifest.permission.CAMERA},
+                        REQUEST_CAMERA_PERMISSION);
+                return;
+            }
+        }
+        
+        // Launch camera
+        Intent takePictureIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        if (takePictureIntent.resolveActivity(getActivity().getPackageManager()) != null) {
+            startActivityForResult(takePictureIntent, REQUEST_CAMERA_CAPTURE);
+        } else {
+            showErrorDialog("Camera Not Available", "No camera app found on this device.");
+        }
+    }
+    
+    /**
+     * Share classification results
+     */
+    private void shareResults() {
+        if (lastClassificationResult.isEmpty()) {
+            showErrorDialog("No Results", "Please classify an image first before sharing.");
+            return;
+        }
+        
+        try {
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Fabric Classification Result");
+            shareIntent.putExtra(Intent.EXTRA_TEXT, 
+                "Fabric Classifier AI - Results\\n\\n" + lastClassificationResult);
+            
+            startActivity(Intent.createChooser(shareIntent, "Share Result"));
+        } catch (Exception e) {
+            Log.e(TAG, "Error sharing results", e);
+            showErrorDialog("Share Error", "Failed to share results: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Show loading indicator with status message
+     */
+    private void showLoading(String message) {
+        if (progressBar != null) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        if (textStatus != null) {
+            textStatus.setText(message);
+            textStatus.setVisibility(View.VISIBLE);
+        }
+    }
+    
+    /**
+     * Hide loading indicator
+     */
+    private void hideLoading() {
+        if (progressBar != null) {
+            progressBar.setVisibility(View.GONE);
+        }
+        if (textStatus != null) {
+            textStatus.setVisibility(View.GONE);
+        }
+    }
+    
+    /**
+     * Show user-friendly error dialog
+     */
+    private void showErrorDialog(String title, String message) {
+        if (getActivity() != null) {
+            new android.app.AlertDialog.Builder(getActivity())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
+        }
+    }
+    
+    // ====== END OF NEW METHODS ======
+    
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -287,8 +540,13 @@ public class FirstFragment extends Fragment {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 openImagePicker();
             } else {
-                Toast.makeText(getContext(), "Permission denied. Cannot select images.", Toast.LENGTH_LONG).show();
-                textViewResults.setText("Permission denied. Cannot select images.");
+                showErrorDialog("Permission Denied", "Storage permission is required to select images.");
+            }
+        } else if (requestCode == REQUEST_CAMERA_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                captureImage();
+            } else {
+                showErrorDialog("Permission Denied", "Camera permission is required to take photos.");
             }
         }
     }

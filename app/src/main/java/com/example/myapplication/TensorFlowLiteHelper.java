@@ -61,8 +61,9 @@ public class TensorFlowLiteHelper {
             
             Log.d(TAG, "TensorFlow Lite model loaded successfully. GPU enabled: " + useGPU);
         } catch (Exception e) {
-            Log.e(TAG, "Error initializing TensorFlow Lite model: " + modelPath, e);
-            modelLoaded = false; // Mark model as failed to load
+            Log.e(TAG, "CRITICAL ERROR: Failed to initialize TensorFlow Lite model: " + modelPath, e);
+            Log.e(TAG, "Ensure that: \n1. The file exists in app/src/main/assets/\n2. 'noCompress' is set for 'tflite' in build.gradle\n3. The model version is compatible with TFLite 2.14.0");
+            modelLoaded = false;
         }
     }
     

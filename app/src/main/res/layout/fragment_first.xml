@@ -64,13 +64,53 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="Load Model" />
-
-            <Button
-                android:id="@+id/button_select_image"
+            
+            <!-- Progress Indicator -->
+            <ProgressBar
+                android:id="@+id/progress_bar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+            
+            <!-- Status Text -->
+            <TextView
+                android:id="@+id/text_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAlignment="center"
+                android:textColor="@color/denim_blue"
+                android:textStyle="italic"
+                android:visibility="gone" />
+            
+            <!-- Image Selection Buttons -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Select Image" />
+                android:orientation="horizontal"
+                android:weightSum="2">
+                
+                <Button
+                    android:id="@+id/button_camera"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:enabled="false"
+                    android:text="📷 Take Photo" />
+                
+                <Button
+                    android:id="@+id/button_select_image"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:enabled="false"
+                    android:text="🖼️ Select Image" />
+            </LinearLayout>
 
             <ImageView
                 android:id="@+id/image_view_selected"
@@ -95,11 +135,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="#EEEEEE"
+                android:background="@color/light_gray"
                 android:minHeight="100dp"
                 android:padding="16dp"
                 android:text="Classification results will appear here"
                 android:textSize="14sp" />
+            
+            <!-- Share Button -->
+            <Button
+                android:id="@+id/button_share"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:enabled="false"
+                android:text="📤 Share Results"
+                android:backgroundTint="@color/success_green" />
 
         </LinearLayout>
 
