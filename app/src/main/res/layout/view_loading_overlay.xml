@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:background="@color/loading_overlay_background">
+    
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/loading_overlay_padding"
+        android:gravity="center">
+        
+        <!-- Lottie Loading Animation -->
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/loading_animation"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            app:lottie_fileName="loading_bar.json"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true" />
+        
+        <!-- Progress Bar (for percentage-based) -->
+        <ProgressBar
+            android:id="@+id/loading_progress_bar"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:progressTint="@color/onboarding_accent"
+            android:progressBackgroundTint="@color/loading_progress_background"
+            android:visibility="gone"/>
+        
+        <!-- Loading Message -->
+        <TextView
+            android:id="@+id/loading_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:text="@string/loading_default"
+            android:textColor="@color/loading_text"
+            android:textSize="@dimen/loading_text_size"
+            android:textAlignment="center"/>
+        
+    </LinearLayout>
+    
+</FrameLayout>

@@ -67,6 +67,10 @@ dependencies {
     }
     // For image processing
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+    
+    // Lottie animations
+    implementation("com.airbnb.android:lottie:6.1.0")
+    
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

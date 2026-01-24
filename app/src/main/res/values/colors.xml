@@ -1,14 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base Colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     
-    <!-- App color scheme -->
-    <color name="denim_blue">#1976D2</color>
-    <color name="denim_blue_dark">#1565C0</color>
-    <color name="accent_orange">#FF6F00</color>
-    <color name="light_gray">#F5F5F5</color>
+    <!-- Primary Industrial Color Palette -->
+    <color name="primary_navy">#1A2332</color>
+    <color name="primary_steel_blue">#2E3D54</color>
+    <color name="primary_slate">#455A75</color>
+    <color name="primary_light">#5B7393</color>
+    
+    <!-- Accent Colors -->
+    <color name="accent_teal">#00BCD4</color>
+    <color name="accent_teal_dark">#0097A7</color>
+    <color name="accent_amber">#FFC107</color>
+    
+    <!-- Neutral Palette -->
+    <color name="background_light">#F5F7FA</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="divider_gray">#E0E4E8</color>
+    <color name="text_primary">#2C3E50</color>
+    <color name="text_secondary">#546E7A</color>
+    <color name="text_disabled">#90A4AE</color>
+    
+    <!-- Status & Feedback Colors -->
     <color name="success_green">#4CAF50</color>
+    <color name="success_green_light">#81C784</color>
     <color name="error_red">#F44336</color>
+    <color name="error_red_light">#E57373</color>
+    <color name="warning_orange">#FF9800</color>
+    <color name="info_blue">#2196F3</color>
+    
+    <!-- Confidence Level Colors -->
+    <color name="confidence_high">#4CAF50</color>
+    <color name="confidence_high_bg">#E8F5E9</color>
+    <color name="confidence_medium">#FFC107</color>
+    <color name="confidence_medium_bg">#FFF9C4</color>
+    <color name="confidence_low">#FF9800</color>
+    <color name="confidence_low_bg">#FFF3E0</color>
+    
+    <!-- Legacy Support (for backwards compatibility) -->
+    <color name="denim_blue">#2E3D54</color>
+    <color name="denim_blue_dark">#1A2332</color>
+    <color name="accent_orange">#FF9800</color>
+    <color name="light_gray">#F5F7FA</color>
     <color name="warning_yellow">#FFC107</color>
+    
+    <!-- Onboarding Colors -->
+    <color name="onboarding_primary">#2E3D54</color>
+    <color name="onboarding_accent">#00BCD4</color>
+    <color name="onboarding_background">#F5F7FA</color>
+    <color name="onboarding_text_primary">#2C3E50</color>
+    <color name="onboarding_text_secondary">#546E7A</color>
+    <color name="page_indicator_active">#00BCD4</color>
+    <color name="page_indicator_inactive">#E0E4E8</color>
+    
+    <!-- Loading Overlay Colors -->
+    <color name="loading_overlay_background">#CC1A2332</color>
+    <color name="loading_text">#FFFFFF</color>
+    <color name="loading_progress_background">#40FFFFFF</color>
 </resources>

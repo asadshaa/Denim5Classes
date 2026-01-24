@@ -1,3 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="fab_margin">16dp</dimen>
+    <!-- Spacing System -->
+    <dimen name="spacing_xs">4dp</dimen>
+    <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_lg">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+    <dimen name="spacing_xxl">48dp</dimen>
+    
+    <!-- Card Elevations -->
+    <dimen name="elevation_card_low">2dp</dimen>
+    <dimen name="elevation_card">4dp</dimen>
+    <dimen name="elevation_card_high">8dp</dimen>
+    <dimen name="elevation_modal">12dp</dimen>
+    
+    <!-- Corner Radius -->
+    <dimen name="corner_radius_sm">8dp</dimen>
+    <dimen name="corner_radius_md">12dp</dimen>
+    <dimen name="corner_radius_lg">16dp</dimen>
+    
+    <!-- Button Dimensions -->
+    <dimen name="button_height_standard">48dp</dimen>
+    <dimen name="button_height_prominent">56dp</dimen>
+    <dimen name="button_corner_radius">8dp</dimen>
+    
+    <!-- Image Preview -->
+    <dimen name="image_preview_height">280dp</dimen>
+    <dimen name="image_preview_width_max">400dp</dimen>
+    
+    <!-- Typography Sizes -->
+    <dimen name="text_size_caption">12sp</dimen>
+    <dimen name="text_size_body">14sp</dimen>
+    <dimen name="text_size_body_large">16sp</dimen>
+    <dimen name="text_size_subheading">18sp</dimen>
+    <dimen name="text_size_heading">20sp</dimen>
+    <dimen name="text_size_title">24sp</dimen>
+    <dimen name="text_size_display">32sp</dimen>
+    
+    <!-- Confidence Bar -->
+    <dimen name="confidence_bar_height">8dp</dimen>
+    <dimen name="confidence_bar_height_large">12dp</dimen>
+    <dimen name="confidence_bar_corner_radius">4dp</dimen>
+    
+    <!-- Icon Sizes -->
+    <dimen name="icon_size_sm">20dp</dimen>
+    <dimen name="icon_size_md">24dp</dimen>
+    <dimen name="icon_size_lg">32dp</dimen>
+    <dimen name="icon_size_xl">48dp</dimen>
+    
+    <!-- Onboarding Dimensions -->
+    <dimen name="onboarding_icon_size">120dp</dimen>
+    <dimen name="onboarding_title_size">28sp</dimen>
+    <dimen name="onboarding_description_size">16sp</dimen>
+    <dimen name="page_indicator_dot_size">8dp</dimen>
+    <dimen name="page_indicator_dot_spacing">8dp</dimen>
+    <dimen name="page_indicator_margin_bottom">32dp</dimen>
+    <dimen name="onboarding_button_height">56dp</dimen>
+    <dimen name="onboarding_horizontal_margin">32dp</dimen>
+    <dimen name="onboarding_vertical_spacing">24dp</dimen>
+    
+    <!-- Loading Overlay Dimensions -->
+    <dimen name="loading_overlay_padding">32dp</dimen>
+    <dimen name="loading_progress_size">48dp</dimen>
+    <dimen name="loading_text_size">16sp</dimen>
+    <dimen name="loading_container_corner">16dp</dimen>
 </resources>

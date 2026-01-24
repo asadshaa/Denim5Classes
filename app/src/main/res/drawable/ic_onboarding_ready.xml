@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    
+    <!-- Background Circle -->
+    <path
+        android:fillColor="#E8F5E9"
+        android:pathData="M60,60m-55,0a55,55 0,1 1,110 0a55,55 0,1 1,-110 0"/>
+    
+    <!-- Rocket Icon -->
+    <!-- Rocket body -->
+    <path
+        android:fillColor="#00BCD4"
+        android:pathData="M60,30L54,50L54,65L66,65L66,50L60,30Z"/>
+    
+    <!-- Rocket window -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,45m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0"/>
+    
+    <!-- Left fin -->
+    <path
+        android:fillColor="#2E3D54"
+        android:pathData="M54,60L45,70L45,80L54,70L54,60Z"/>
+    
+    <!-- Right fin -->
+    <path
+        android:fillColor="#2E3D54"
+        android:pathData="M66,60L75,70L75,80L66,70L66,60Z"/>
+    
+    <!-- Flames -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M56,65L54,75L56,80L56,65Z"/>
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M60,65L58,78L60,85L60,65Z"/>
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M64,65L62,75L64,80L64,65Z"/>
+    
+    <!-- Stars -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M35,40L33,38L35,36L37,38L35,40Z"/>
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M85,35L83,33L85,31L87,33L85,35Z"/>
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M80,55L78,53L80,51L82,53L80,55Z"/>
+</vector>

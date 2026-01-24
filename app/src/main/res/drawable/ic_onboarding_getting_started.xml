@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    
+    <!-- Background Circle -->
+    <path
+        android:fillColor="#E8F9F5"
+        android:pathData="M60,60m-55,0a55,55 0,1 1,110 0a55,55 0,1 1,-110 0"/>
+    
+    <!-- Camera Icon -->
+    <path
+        android:fillColor="#00BCD4"
+        android:pathData="M40,45h40c4,0 7,3 7,7v25c0,4 -3,7 -7,7H40c-4,0 -7,-3 -7,-7V52c0,-4 3,-7 7,-7z"/>
+    
+    <!-- Lens -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,60m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"/>
+    
+    <!-- Inner Lens -->
+    <path
+        android:fillColor="#2E3D54"
+        android:pathData="M60,60m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    
+    <!-- Flash -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M72,50h6v6h-6z"/>
+    
+    <!-- Viewfinder corners -->
+    <path
+        android:fillColor="#00BCD4"
+        android:strokeWidth="2"
+        android:strokeColor="#FFC107"
+        android:pathData="M48,52L48,56M48,52L52,52M72,52L72,56M72,52L68,52M48,72L48,68M48,72L52,72M72,72L72,68M72,72L68,72"/>
+</vector>

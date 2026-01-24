@@ -57,8 +57,10 @@ public class FirstFragment extends Fragment {
     private Button buttonShare;
     private ImageView imageViewSelected;
     private TextView textViewResults;
-    private ProgressBar progressBar;
-    private TextView textStatus;
+    private ProgressBar progressBar;  // Legacy, kept for compatibility
+    private TextView textStatus;  // Legacy, kept for compatibility
+    private TextView placeholderLayout;  // Changed from View to TextView
+    private LoadingOverlay loadingOverlay;  // New loading overlay widget
     
     // Model options - both standard and quantized models are available
     private String[] modelOptions = {
@@ -119,6 +121,14 @@ public class FirstFragment extends Fragment {
         textViewResults = view.findViewById(R.id.textview_results);
         progressBar = view.findViewById(R.id.progress_bar);
         textStatus = view.findViewById(R.id.text_status);
+        placeholderLayout = view.findViewById(R.id.placeholder_layout);
+        loadingOverlay = view.findViewById(R.id.loading_overlay);
+        
+        // Safety check
+        if (spinnerModelSelection == null || buttonLoadModel == null) {
+            Log.e(TAG, "Critical UI elements not found!");
+            return;
+        }
         
         // Set up spinner with model options
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
@@ -131,10 +141,10 @@ public class FirstFragment extends Fragment {
         
         // Set up button listeners
         buttonLoadModel.setOnClickListener(v -> loadModel());
-        buttonSelectImage.setOnClickListener(v -> selectImage());
-        buttonCamera.setOnClickListener(v -> captureImage());
-        buttonClassifyImage.setOnClickListener(v -> classifyImage());
-        buttonShare.setOnClickListener(v -> shareResults());
+        if (buttonSelectImage != null) buttonSelectImage.setOnClickListener(v -> selectImage());
+        if (buttonCamera != null) buttonCamera.setOnClickListener(v -> captureImage());
+        if (buttonClassifyImage != null) buttonClassifyImage.setOnClickListener(v -> classifyImage());
+        if (buttonShare != null) buttonShare.setOnClickListener(v -> shareResults());
     }
     
     private void loadModel() {
@@ -293,44 +303,39 @@ public class FirstFragment extends Fragment {
             long endTime = System.currentTimeMillis();
             long duration = endTime - startTime;
             
-            // Display results - Professional format showing top 3 predictions
+            // Display results - Navigate to ResultsActivity
             if (results != null && results.length > 0) {
                 // Get top 3 predictions
                 int[] topIndices = tfliteHelper.getTopKPredictions(results, 3);
                 
-                StringBuilder resultText = new StringBuilder();
-                resultText.append("✓ Classification Complete\n\n");
-                resultText.append("━━━━━━━━━━━━━━━━━━━━\n\n");
-                
-                // Top prediction (highlighted)
+                // Primary result
                 int topIndex = topIndices[0];
                 float topConfidence = results[topIndex] * 100;
-                resultText.append("🎯 Primary Match:\n");
-                resultText.append("   ").append(classNames[topIndex]).append("\n");
-                resultText.append("   Confidence: ").append(String.format("%.1f%%", topConfidence)).append("\n\n");
+                String primaryClass = classNames[topIndex];
                 
                 // Alternative predictions
-                if (topIndices.length > 1) {
-                    resultText.append("Alternative Predictions:\n");
-                    for (int i = 1; i < topIndices.length; i++) {
-                        int index = topIndices[i];
-                        float confidence = results[index] * 100;
-                        resultText.append("   • ").append(classNames[index])
-                                 .append(": ").append(String.format("%.1f%%", confidence)).append("\n");
-                    }
+                String[] alternatives = new String[Math.min(2, topIndices.length - 1)];
+                for (int i = 1; i < Math.min(3, topIndices.length); i++) {
+                    int index = topIndices[i];
+                    float confidence = results[index] * 100;
+                    alternatives[i - 1] = String.format("%d. %s: %.1f%%", i, classNames[index], confidence);
                 }
                 
-                resultText.append("\nInference Time: ").append(duration).append(" ms");
+                // Get current model name
+                String currentModel = spinnerModelSelection.getSelectedItem().toString();
                 
-                // Store result for sharing
-                lastClassificationResult = resultText.toString();
-                
-                textViewResults.setText(resultText.toString());
-                
-                // Enable share button
-                buttonShare.setEnabled(true);
+                // Navigate to ResultsActivity
+                Intent intent = new Intent(getActivity(), ResultsActivity.class);
+                intent.putExtra("primary_class", primaryClass);
+                intent.putExtra("primary_confidence", topConfidence);
+                intent.putExtra("alternatives", alternatives);
+                intent.putExtra("inference_time", duration);
+                intent.putExtra("model_name", currentModel);
                 
                 hideLoading();
+                buttonClassifyImage.setEnabled(true);
+                
+                startActivity(intent);
             } else {
                 hideLoading();
                 showErrorDialog(
@@ -397,9 +402,17 @@ public class FirstFragment extends Fragment {
                 if (selectedImageBitmap != null) {
                     imageViewSelected.setImageBitmap(selectedImageBitmap);
                     imageViewSelected.setVisibility(View.VISIBLE);
+                    
+                    // Hide placeholder when image is loaded
+                    if (placeholderLayout != null) {
+                        placeholderLayout.setVisibility(View.GONE);
+                    }
+                    
                     buttonClassifyImage.setEnabled(true);
                     buttonShare.setEnabled(false); // Disable until new classification
-                    textViewResults.setText("Image selected. Click 'Classify Image' to run the model.");
+                    
+                    // Professional feedback message
+                    textViewResults.setText("✓ Image loaded successfully\n\nReady to analyze fabric. Click 'Analyze Fabric' to begin classification.");
                 } else {
                     showErrorDialog("Image Error", "Failed to load the image. Please try again.");
                 }
@@ -495,14 +508,11 @@ public class FirstFragment extends Fragment {
     
     /**
      * Show loading indicator with status message
+     * Now uses the new LoadingOverlay widget for better UX
      */
     private void showLoading(String message) {
-        if (progressBar != null) {
-            progressBar.setVisibility(View.VISIBLE);
-        }
-        if (textStatus != null) {
-            textStatus.setText(message);
-            textStatus.setVisibility(View.VISIBLE);
+        if (loadingOverlay != null) {
+            loadingOverlay.show(message);
         }
     }
     
@@ -510,11 +520,8 @@ public class FirstFragment extends Fragment {
      * Hide loading indicator
      */
     private void hideLoading() {
-        if (progressBar != null) {
-            progressBar.setVisibility(View.GONE);
-        }
-        if (textStatus != null) {
-            textStatus.setVisibility(View.GONE);
+        if (loadingOverlay != null) {
+            loadingOverlay.hide();
         }
     }
     
