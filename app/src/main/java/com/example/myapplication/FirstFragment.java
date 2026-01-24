@@ -69,13 +69,12 @@ public class FirstFragment extends Fragment {
     };
     
     // Class names for the 5 fabric types (order matches model output)
-    // These labels match the exact classes the model was trained on
     private String[] classNames = {
-        "1553-EL",        // Class 0
-        "1830-BZ",        // Class 1
-        "1976W-RS01",     // Class 2
-        "P140406-BB",     // Class 3
-        "PRT0235-AY"      // Class 4
+        "Raw/Unwashed Denim",
+        "Washed Denim",
+        "Distressed Denim",
+        "Stretch Denim",
+        "Selvedge Denim"
     };
     
     // Selected image
@@ -357,55 +356,21 @@ public class FirstFragment extends Fragment {
         }
     }
     
-    /**
-     * Preprocess image to match the exact pipeline used during training:
-     * 1. Center crop to square (half of smaller dimension)
-     * 2. Resize to model input size
-     * 3. Normalize to [0, 1] by dividing by 255
-     * 
-     * This ensures inference preprocessing matches training preprocessing exactly
-     */
     private float[] preprocessImage(Bitmap bitmap) {
+        // Resize the bitmap to the model's input size
         int inputSize = tfliteHelper.getInputSize();
+        Bitmap resizedBitmap = Bitmap.createScaledBitmap(bitmap, inputSize, inputSize, true);
         
-        // Step 1: Center crop to square
-        // Extract image dimensions
-        int width = bitmap.getWidth();
-        int height = bitmap.getHeight();
-        
-        // Calculate crop size (half of smaller dimension)
-        int smallerDim = Math.min(width, height);
-        int cropSize = smallerDim / 2;
-        
-        // Calculate center crop coordinates
-        int cropX = (width - cropSize) / 2;
-        int cropY = (height - cropSize) / 2;
-        
-        // Perform center crop
-        Bitmap croppedBitmap = Bitmap.createBitmap(bitmap, cropX, cropY, cropSize, cropSize);
-        
-        // Step 2: Resize cropped image to model input size
-        Bitmap resizedBitmap = Bitmap.createScaledBitmap(croppedBitmap, inputSize, inputSize, true);
-        
-        // Step 3: Convert to RGB and normalize to [0, 1]
+        // Convert bitmap to float array
         int[] intValues = new int[inputSize * inputSize];
         resizedBitmap.getPixels(intValues, 0, inputSize, 0, 0, inputSize, inputSize);
         
         float[] floatValues = new float[inputSize * inputSize * 3];
         for (int i = 0; i < intValues.length; ++i) {
             final int val = intValues[i];
-            // Extract RGB channels and normalize to [0, 1] by dividing by 255
             floatValues[i * 3 + 0] = ((val >> 16) & 0xFF) / 255.0f;  // Red
             floatValues[i * 3 + 1] = ((val >> 8) & 0xFF) / 255.0f;   // Green
             floatValues[i * 3 + 2] = (val & 0xFF) / 255.0f;          // Blue
-        }
-        
-        // Clean up temporary bitmaps
-        if (croppedBitmap != bitmap) {
-            croppedBitmap.recycle();
-        }
-        if (resizedBitmap != croppedBitmap) {
-            resizedBitmap.recycle();
         }
         
         return floatValues;
