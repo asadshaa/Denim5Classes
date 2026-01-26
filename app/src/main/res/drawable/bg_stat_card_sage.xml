@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premium Sage Card Background -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Shadow -->
+    <item android:top="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#30000000" />
+        </shape>
+    </item>
+    
+    <!-- Card Surface -->
+    <item android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="135"
+                android:startColor="#B6CEB4"
+                android:endColor="#A5C0A3"
+                android:type="linear" />
+            <stroke
+                android:width="1dp"
+                android:color="#60FFFFFF" />
+        </shape>
+    </item>
+    
+</layer-list>

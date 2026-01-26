@@ -44,7 +44,7 @@ public class OnboardingActivity extends AppCompatActivity {
         // Initialize views
         viewPager = findViewById(R.id.viewpager_onboarding);
         pageIndicatorContainer = findViewById(R.id.page_indicator_container);
-        btnSkip = findViewById(R.id.btn_skip);
+        btnSkip = findViewById(R.id.button_skip);
         btnAction = findViewById(R.id.btn_action);
         
         // Create onboarding fragments

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassmorphic Accent Button (Highlighted actions) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Glow effect -->
+    <item android:top="3dp" android:bottom="3dp" android:left="3dp" android:right="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#3000BCD4" />
+        </shape>
+    </item>
+    
+    <!-- Glass effect with accent -->
+    <item android:top="3dp" android:bottom="3dp" android:left="3dp" android:right="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            
+            <!-- Accent gradient -->
+            <gradient
+                android:angle="135"
+                android:startColor="#9000BCD4"
+                android:centerColor="#7000BCD4"
+                android:endColor="#5000BCD4"
+                android:type="linear" />
+                
+            <!-- Bright border -->
+            <stroke
+                android:width="2dp"
+                android:color="#6000BCD4" />
+                
+            <padding
+                android:left="24dp"
+                android:top="14dp"
+                android:right="24dp"
+                android:bottom="14dp" />
+        </shape>
+    </item>
+    
+</layer-list>

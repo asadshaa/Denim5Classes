@@ -216,11 +216,93 @@ public class TensorFlowLiteHelper {
         return false; // GPU support disabled in this simplified version
     }
     
+    
     /**
      * Check if model was loaded successfully
      * @return True if model loaded successfully
      */
     public boolean isModelLoaded() {
         return modelLoaded;
+    }
+    
+    /**
+     * Preprocess image with center crop (matching training pipeline)
+     * Crop size is half of the smaller dimension, then resize to inputSize
+     * @param bitmap Input bitmap image
+     * @return Normalized pixel values [height][width][channels] in range [0, 1]
+     */
+    public static android.graphics.Bitmap centerCropImage(android.graphics.Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        
+        // Determine crop size (half of smaller dimension)
+        int cropSize = Math.min(width, height) / 2;
+        
+        // Calculate center crop coordinates
+        int startX = (width - cropSize) / 2;
+        int startY = (height - cropSize) / 2;
+        
+        // Perform center crop
+        return android.graphics.Bitmap.createBitmap(bitmap, startX, startY, cropSize, cropSize);
+    }
+    
+    /**
+     * Resize and normalize image for model input
+     * @param bitmap Cropped bitmap
+     * @param targetSize Target size for model input (e.g., 224)
+     * @return Normalized pixel values [height][width][channels] in range [0, 1]
+     */
+    public static float[][][] preprocessImage(android.graphics.Bitmap bitmap, int targetSize) {
+        // Resize to target size
+        android.graphics.Bitmap resized = android.graphics.Bitmap.createScaledBitmap(
+            bitmap, targetSize, targetSize, true);
+        
+        // Initialize array for normalized pixels
+        float[][][] normalizedPixels = new float[targetSize][targetSize][3];
+        
+        // Extract and normalize pixel values
+        for (int y = 0; y < targetSize; y++) {
+            for (int x = 0; x < targetSize; x++) {
+                int pixel = resized.getPixel(x, y);
+                
+                // Extract RGB values (Android uses ARGB format)
+                // Note: Android stores in RGB (not BGR), but we need to ensure RGB order
+                normalizedPixels[y][x][0] = ((pixel >> 16) & 0xFF) / 255.0f; // R
+                normalizedPixels[y][x][1] = ((pixel >> 8) & 0xFF) / 255.0f;  // G  
+                normalizedPixels[y][x][2] = (pixel & 0xFF) / 255.0f;         // B
+            }
+        }
+        
+        return normalizedPixels;
+    }
+    
+    /**
+     * Complete preprocessing pipeline matching training
+     * 1. Center crop (half of smaller dimension)
+     * 2. Resize to model input size
+     * 3. Normalize to [0, 1]
+     * @param originalBitmap Original input image
+     * @return Normalized pixel values ready for inference
+     */
+    public float[][][] preprocessForInference(android.graphics.Bitmap originalBitmap) {
+        // Step 1: Center crop
+        android.graphics.Bitmap croppedBitmap = centerCropImage(originalBitmap);
+        
+        // Step 2 & 3: Resize and normalize
+        return preprocessImage(croppedBitmap, inputSize);
+    }
+    
+    /**
+     * Get class labels for denim fabric classification
+     * @return Array of class names
+     */
+    public static String[] getDenimClassLabels() {
+        return new String[]{
+            "1553-EL",
+            "1830-BZ",
+            "1976W-RS01",
+            "P140406-BB",
+            "PRT0235-AY"
+        };
     }
 }

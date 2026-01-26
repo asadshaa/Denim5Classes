@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern Indigo Primary Button -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#4F46E5">
+    
+    <item>
+        <layer-list>
+            <!-- Shadow -->
+            <item android:top="2dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="12dp" />
+                    <solid android:color="#206366F1" />
+                </shape>
+            </item>
+            
+            <!-- Button surface -->
+            <item android:bottom="2dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="12dp" />
+                    <solid android:color="#6366F1" />
+                    <padding
+                        android:left="24dp"
+                        android:top="14dp"
+                        android:right="24dp"
+                        android:bottom="14dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    
+</ripple>

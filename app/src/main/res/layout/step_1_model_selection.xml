@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/background_alabaster">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Header -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select Model"
+            android:textAppearance="@style/TextAppearance.Professional.Headline"
+            android:textSize="28sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Choose the AI model for denim classification"
+            android:textAppearance="@style/TextAppearance.Professional.Body"
+            android:textSize="15sp"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Model Selection Card -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.Professional"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🤖 AI Model"
+                    android:textAppearance="@style/TextAppearance.Professional.Title"
+                    android:textSize="18sp"
+                    android:layout_marginBottom="16dp" />
+
+                <Spinner
+                    android:id="@+id/spinner_model_selection"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_card_modern"
+                    android:padding="16dp"
+                    android:spinnerMode="dropdown" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Select the model that best suits your needs. Standard model offers faster processing, while quantized model is optimized for lower memory usage."
+                    android:textAppearance="@style/TextAppearance.Professional.Caption"
+                    android:textSize="12sp"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingMultiplier="1.4" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Model Info Card -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.Professional"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#F0F9FF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="ℹ️ Model Information"
+                    android:textAppearance="@style/TextAppearance.Professional.Title"
+                    android:textSize="16sp"
+                    android:textColor="#0369A1"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Our AI models are trained on thousands of denim samples to accurately classify fabric types:\n\n• 1553-EL\n• 1830-BZ\n• 1976W-RS01\n• P140406-BB\n• PRT0235-AY"
+                    android:textAppearance="@style/TextAppearance.Professional.Body"
+                    android:textSize="14sp"
+                    android:textColor="#075985"
+                    android:lineSpacingMultiplier="1.5" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Spacer -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="40dp" />
+
+        <!-- Next Button -->
+        <Button
+            android:id="@+id/button_next_step"
+            style="@style/Button.Professional.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Next: Upload Image"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</ScrollView>

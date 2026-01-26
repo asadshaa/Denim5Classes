@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red Gradient Icon Background -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <gradient
+        android:angle="135"
+        android:startColor="#FF6B6B"
+        android:endColor="#EE5A6F"
+        android:type="linear" />
+</shape>

@@ -24,6 +24,16 @@
             app:lottie_autoPlay="true"
             app:lottie_loop="true" />
         
+        <!-- Brand Logo -->
+        <ImageView
+            android:layout_width="80dp"
+            android:layout_height="60dp"
+            android:src="@drawable/logo"
+            android:scaleType="fitCenter"
+            android:layout_marginTop="16dp"
+            android:alpha="0.8"
+            android:contentDescription="App Logo"/>
+        
         <!-- Progress Bar (for percentage-based) -->
         <ProgressBar
             android:id="@+id/loading_progress_bar"

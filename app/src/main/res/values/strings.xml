@@ -106,6 +106,16 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get Started</string>
     
+    <!-- Model Selection -->
+    <string name="model_selection_title">Select TensorFlow Lite Model</string>
+    <string name="load_model_button">Load Model</string>
+    
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_settings">Settings</string>
+    
     <!-- Loading Messages -->
     <string name="loading_default">Please wait…</string>
     <string name="loading_model">Loading AI model…</string>

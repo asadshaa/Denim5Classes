@@ -1,215 +1,323 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#F0F4F8"
+    tools:context=".FirstFragment">
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true"
-        tools:context=".FirstFragment">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Modern Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#5A7D8C"
+            android:padding="24dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🧵"
+                android:textSize="36sp"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Fabric Classifier AI"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Identify denim fabrics with AI"
+                android:textSize="14sp"
+                android:textColor="#B0C4CE"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp"
-            android:background="#F5F5F5">
+            android:padding="20dp">
 
-            <!-- Title -->
-            <TextView
+            <!-- Model Selection Card -->
+            <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Fabric Classifier AI"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#000000"
-                android:gravity="center"
-                android:paddingBottom="16dp" />
+                android:layout_marginBottom="16dp"
+                app:cardElevation="8dp"
+                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="#FFFFFF">
 
-            <!-- Model Selection -->
-            <TextView
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🤖 Select AI Model"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#1E293B"
+                        android:layout_marginBottom="16dp"/>
+
+                    <Spinner
+                        android:id="@+id/spinner_model_selection"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="@android:color/white"
+                        android:backgroundTint="#F1F5F9"
+                        android:padding="12dp"
+                        android:layout_marginBottom="12dp"/>
+
+                    <Button
+                        android:id="@+id/button_load_model"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:text="Load Model"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:textSize="15sp"
+                        android:background="@drawable/button_ripple_primary"
+                        android:elevation="2dp"
+                        android:stateListAnimator="@null"/>
+
+                    <TextView
+                        android:id="@+id/text_model_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textSize="13sp"
+                        android:textColor="#64748B"
+                        android:gravity="center"
+                        android:visibility="gone"
+                        android:layout_marginTop="12dp"/>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Image Selection Card -->
+            <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Select Model"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#333333"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp" />
+                android:layout_marginBottom="16dp"
+                app:cardElevation="8dp"
+                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="#FFFFFF">
 
-            <Spinner
-                android:id="@+id/spinner_model_selection"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📸 Fabric Image"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#1E293B"
+                        android:layout_marginBottom="16dp"/>
+
+                    <!-- Image Preview -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="280dp"
+                        android:layout_marginBottom="16dp"
+                        android:background="#F8FAFC"
+                        android:elevation="0dp">
+
+                        <ImageView
+                            android:id="@+id/image_view_selected"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone"/>
+
+                        <LinearLayout
+                            android:id="@+id/placeholder_layout"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="120dp"
+                                android:layout_height="120dp"
+                                android:src="@drawable/ic_camera_placeholder"
+                                android:contentDescription="Camera placeholder"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="No Image Selected"
+                                android:textSize="16sp"
+                                android:textColor="#64748B"
+                                android:layout_marginTop="16dp"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Tap camera or gallery below"
+                                android:textSize="14sp"
+                                android:textColor="#94A3B8"
+                                android:layout_marginTop="4dp"/>
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <!-- Camera and Gallery Buttons -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/button_camera"
+                            android:layout_width="0dp"
+                            android:layout_height="50dp"
+                            android:layout_weight="1"
+                            android:text="📷 Camera"
+                            android:textColor="#FFFFFF"
+                            android:textStyle="bold"
+                            android:background="@drawable/button_ripple_teal"
+                            android:elevation="2dp"
+                            android:stateListAnimator="@null"
+                            android:layout_marginEnd="8dp"/>
+
+                        <Button
+                            android:id="@+id/button_select_image"
+                            android:layout_width="0dp"
+                            android:layout_height="50dp"
+                            android:layout_weight="1"
+                            android:text="🖼️ Gallery"
+                            android:textColor="#FFFFFF"
+                            android:textStyle="bold"
+                            android:background="@drawable/button_ripple_teal"
+                            android:elevation="2dp"
+                            android:stateListAnimator="@null"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Analyze Button Card -->
+            <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="#FFFFFF"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardElevation="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="#3D8A9C">
 
-            <Button
-                android:id="@+id/button_load_model"
+                <Button
+                    android:id="@+id/button_classify_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:text="🔍 Analyze Fabric"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_ripple_analyze"
+                    android:stateListAnimator="@null"/>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Status Card -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/status_container"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:text="Load Model"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#2E3D54" />
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:cardElevation="4dp"
+                app:cardCornerRadius="12dp"
+                app:cardBackgroundColor="#FFFFFF">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Status"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="#64748B"
+                        android:layout_marginBottom="8dp"/>
+
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/text_status_icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="✓"
+                            android:textSize="20sp"
+                            android:textColor="#10B981"
+                            android:layout_marginEnd="12dp"/>
+
+                        <TextView
+                            android:id="@+id/text_status"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Image loaded successfully"
+                            android:textSize="14sp"
+                            android:textColor="#1E293B"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Loading Overlay -->
+            <include
+                android:id="@+id/loading_overlay"
+                layout="@layout/view_loading_overlay"
+                android:visibility="gone"/>
+
+            <!-- Progress Bar -->
             <ProgressBar
                 android:id="@+id/progress_bar"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="8dp"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:layout_marginTop="16dp"/>
 
+            <!-- Hidden elements -->
             <TextView
-                android:id="@+id/text_status"
+                android:id="@+id/textview_results"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:textSize="12sp"
-                android:textColor="#2196F3"
-                android:visibility="gone" />
-
-            <!-- Image Section -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Image"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#333333"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp" />
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="250dp"
-                android:background="#FFFFFF">
-
-                <ImageView
-                    android:id="@+id/image_view_selected"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone"
-                    android:contentDescription="Selected image" />
-
-                <TextView
-                    android:id="@+id/placeholder_layout"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="No image selected"
-                    android:textSize="14sp"
-                    android:textColor="#999999" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/button_camera"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
-                    android:enabled="false"
-                    android:text="Camera"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#2E3D54" />
-
-                <Button
-                    android:id="@+id/button_select_image"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:enabled="false"
-                    android:text="Gallery"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#2E3D54" />
-            </LinearLayout>
-
-            <!-- Classify Button -->
-            <Button
-                android:id="@+id/button_classify_image"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="16dp"
-                android:enabled="false"
-                android:text="Analyze Fabric"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#00BCD4" />
-
-            <!-- Results -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Results"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#333333"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp" />
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:background="#FFFFFF"
-                android:padding="12dp">
-
-                <TextView
-                    android:id="@+id/textview_results"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Results will appear here"
-                    android:textSize="14sp"
-                    android:textColor="#666666"
-                    android:gravity="center" />
-            </ScrollView>
+                android:visibility="gone"/>
 
             <Button
                 android:id="@+id/button_share"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:enabled="false"
-                android:text="Share Results"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#4CAF50" />
-
-            <!-- Hidden elements for compatibility -->
-            <Button
-                android:id="@+id/button_first"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:visibility="gone"
-                android:text="Next" />
-
-            <TextView
-                android:id="@+id/textview_first"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:visibility="gone"
-                android:text="" />
+                android:layout_height="wrap_content"
+                android:visibility="gone"/>
 
         </LinearLayout>
-    </ScrollView>
 
-    <!-- Loading Overlay (on top of everything) -->
-    <com.example.myapplication.LoadingOverlay
-        android:id="@+id/loading_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+    </LinearLayout>
 
-</FrameLayout>
+</ScrollView>
